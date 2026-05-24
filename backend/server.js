@@ -112,28 +112,43 @@ const allowedOrigins = [
   'http://localhost:5174',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5174',
+
+  // Render frontend
+  'https://verifai-frontend-xezd.onrender.com',
+
+  // Vercel frontend
+  'https://verifai-seven.vercel.app',
+
+  // Env based frontend URLs
   process.env.CLIENT_URL,
   process.env.LAN_CLIENT_URL
 ].filter(Boolean);
 
-app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
-app.use(cors({
+const corsOptions = {
   origin(origin, callback) {
     const isLocalNetwork = origin && (
       origin.startsWith('http://192.168.') ||
       origin.startsWith('http://10.') ||
       origin.startsWith('http://172.')
     );
-    if (!origin || allowedOrigins.includes(origin) || isLocalNetwork) return callback(null, true);
-    if (process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return callback(null, true);
+
+    const isVercelPreview = origin && /^https:\/\/.*\.vercel\.app$/.test(origin);
+
+    if (!origin || allowedOrigins.includes(origin) || isLocalNetwork || isVercelPreview) {
+      return callback(null, true);
+    }
+
     return callback(new Error(`CORS blocked origin: ${origin}`));
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
-}));
-app.options('*', cors());
+};
+
+app.use(helmet({ crossOriginResourcePolicy: false }));
+app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '25mb' }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 250, standardHeaders: true, legacyHeaders: false }));
 
