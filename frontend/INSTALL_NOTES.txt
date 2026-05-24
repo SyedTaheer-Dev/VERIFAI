@@ -1,0 +1,14 @@
+VERIFAI Frontend Install Notes
+
+This package intentionally does not include package-lock.json to avoid private/internal registry URLs.
+
+Run from this folder:
+npm config set registry https://registry.npmjs.org/
+npm install --registry=https://registry.npmjs.org/
+npm run dev
+
+If npm install fails with EPERM on Windows:
+1. Close VS Code, browser dev server, and all terminals using this folder.
+2. Delete node_modules manually or run:
+   Remove-Item -Recurse -Force .\node_modules
+3. Run npm install again.
